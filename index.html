@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自我介紹｜鍾憲龍</title>
+<style>
+  :root {
+    --bg: #3A1712;
+    --brick: #A23B2A;
+    --gold: #E9B44C;
+    --text: #fff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  /* 投影片區：等比縮放置中，不超出視窗 */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    touch-action: pan-y;
+  }
+  .stage img {
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  button, .dl {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 18px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--brick);
+    border: 2px solid var(--brick);
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  button:hover:not(:disabled), .dl:hover { border-color: var(--gold); }
+  button:focus-visible, .dl:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dl { background: transparent; color: var(--gold); border-color: var(--gold); }
+  .dl:hover { background: var(--gold); color: var(--bg); }
+  #page { min-width: 4.5em; text-align: center; color: var(--gold); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <img id="slide" src="slides/01.png" alt="自我介紹" width="1920" height="1080" draggable="false">
+  </main>
+  <nav class="bar" aria-label="投影片控制">
+    <button type="button" id="prev">上一頁</button>
+    <span id="page" aria-live="polite" aria-atomic="true">1 / 10</span>
+    <button type="button" id="next">下一頁</button>
+    <a class="dl" href="self-intro.pdf" download>下載 PDF</a>
+  </nav>
+<script>
+(function () {
+  // 各頁標題（同時作為 alt）
+  var titles = [
+    '自我介紹',
+    '我是誰：讀歷史，也寫程式',
+    '學歷與經歷',
+    '技能：從程式到遊戲引擎',
+    '代表專案①：遊戲',
+    '代表專案②：AI 工具',
+    '代表專案③：教育與 Web',
+    'AI 學習之路',
+    '未來目標',
+    '謝謝聆聽'
+  ];
+  var total = titles.length;
+  var index = 0;
+  var img = document.getElementById('slide');
+  var pageEl = document.getElementById('page');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+
+  function src(i) {
+    return 'slides/' + (i < 9 ? '0' : '') + (i + 1) + '.png';
+  }
+
+  function show(i) {
+    index = Math.max(0, Math.min(total - 1, i)); // 首末頁不循環
+    img.src = src(index);
+    img.alt = titles[index];
+    pageEl.textContent = (index + 1) + ' / ' + total;
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+    if (index < total - 1) { new Image().src = src(index + 1); } // 預載下一張
+  }
+
+  function go(d) {
+    var n = index + d;
+    if (n >= 0 && n < total) { show(n); }
+  }
+
+  prevBtn.addEventListener('click', function () { go(-1); });
+  nextBtn.addEventListener('click', function () { go(1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) { return; } // 不攔截組合鍵
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+
+  // 手機左右滑動
+  var sx = 0, sy = 0;
+  var stage = document.getElementById('stage');
+  stage.addEventListener('touchstart', function (e) {
+    sx = e.changedTouches[0].clientX;
+    sy = e.changedTouches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(dx < 0 ? 1 : -1); }
+  }, { passive: true });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
